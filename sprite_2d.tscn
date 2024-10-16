@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3 uid="uid://bdnqqixedfokh"]
+
+[ext_resource type="Shader" path="res://highlight_cell.gdshader" id="1_0wqp0"]
+[ext_resource type="Script" path="res://GameController.gd" id="1_dg1j8"]
+[ext_resource type="Script" path="res://input_manager.gd" id="2_r7lfh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e41ds"]
+shader = ExtResource("1_0wqp0")
+shader_parameter/selected_cell = Vector2i(-1, -1)
+
+[node name="GameController" type="Node"]
+script = ExtResource("1_dg1j8")
+
+[node name="Grid" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_e41ds")
+offset_left = 100.0
+offset_top = 92.0
+offset_right = 550.0
+offset_bottom = 542.0
+script = ExtResource("2_r7lfh")
