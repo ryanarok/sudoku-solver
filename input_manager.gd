@@ -9,7 +9,7 @@ func _input(event):
 
 	if event is InputEventKey:
 		if event.is_action_released('submit'):
-			get_parent().read_txt()
+			#get_parent().read_txt()
 			get_parent().set_posibilities()
 			get_parent().solve()
 		if event.is_action_pressed('ui_left'):

@@ -57,54 +57,94 @@ func solve(): #Iterates over all the sure cells and start the dfs
 				solve_dfs(Vector2i(i,j))
 
 func get_first_row_in_group(cell):
-	return (cell.x-1)-(cell.x-1)%3+1
-	
+	return (cell.x-1)-(cell.x-1)%3+1	
 func get_first_column_in_group(cell):
 	return (cell.y-1)-(cell.y-1)%3+1
+	
+func get_row(cell : Vector2i) -> Array:
+	var ret = []
+	for i in range(1,10):
+		ret.append(Vector2i(i,cell.y))
+	return ret	
+func get_column(cell : Vector2i) -> Array:
+	var ret = []
+	for i in range(1,10):
+		ret.append(Vector2i(cell.x,i))
+	return ret
+func get_group(cell : Vector2i) -> Array:
+	var ret = []
+	for i in range(get_first_row_in_group(cell),get_first_row_in_group(cell)+3):
+		for j in range(get_first_column_in_group(cell),get_first_column_in_group(cell)+3):
+			ret.append(Vector2i(i,j))
+	return ret
+
+func sweep_dfs(cells : Array):
+	for cell in cells:
+		if pos[cell.x][cell.y].sure():
+			solve_dfs(cell)
+			
+func remove_posibility(cells : Array, value: int):
+	for cell in cells:
+		if pos[cell.x][cell.y].has(value):
+			toggle_number_in_cell(value, Vector2i(cell.x ,cell.y))
+
+func equset(cells : Array):
+	var effect = false
+	var ocurrency : Array
+	for i in range(0,10):
+		ocurrency.append(Set.new())
+		
+	for cell in cells:
+		for elem in pos[cell.x][cell.y].elements:
+			ocurrency[elem].add(cell)
+			
+	for i in range(1,10):
+		if ocurrency[i].empty(): continue
+		var count = 1
+		var count_cell = [i]
+		for j in range(i+1,10):
+			if ocurrency[j].equal_to(ocurrency[i]):
+				count+=1
+				count_cell.append(j)
+			if count == ocurrency[i].size():
+				for cell in ocurrency[i].elements:
+					for k in range(1,10):
+						if not k in count_cell:
+							if pos[cell.x][cell.y].has(k):
+								toggle_number_in_cell(k, Vector2i(cell.x ,cell.y))
+								effect = true
+								print(cell)
+	if effect:	solve()
 
 func solve_dfs(u : Vector2i):
 	select_cell(u)
 	var value = pos[u.x][u.y].sure()
 	ans[u]=value
-	#toggle_number_in_cell(value, Vector2i(u.x,u.y))
 	pos[u.x][u.y].remove(value)
 	change_img_in_cell(value, u)
-	#Eliminacion horizontal
-	for i in range(1,10):
-		print(i,u.y)
-		if pos[i][u.y].has(value):
-			toggle_number_in_cell(value, Vector2i(i,u.y))
 	
-	#Eliminacion vertical
-	for j in range(1,10):
-		if pos[u.x][j].has(value):
-			toggle_number_in_cell(value, Vector2i(u.x,j))
-	
-	#Eliminacion grupal
-	for i in range(get_first_row_in_group(u),get_first_row_in_group(u)+3):
-		for j in range(get_first_column_in_group(u),get_first_column_in_group(u)+3):
-			if pos[i][j].has(value):
-				toggle_number_in_cell(value, Vector2i(i,j))
+	#Eliminacion 
+	remove_posibility(get_row(u), value)	#Horizontal
+	remove_posibility(get_column(u), value)	#Vertical
+	remove_posibility(get_group(u), value)	#Grupal
 	
 	#Extend
-	#Horizontal
+	sweep_dfs(get_row(u))	#Horizontal
+	sweep_dfs(get_column(u))#Vertical
+	sweep_dfs(get_group(u))	#Grupal
+	
+	print("R")
 	for i in range(1,10):
-		print(i,u.y)
-		if pos[i][u.y].sure():
-			solve_dfs(Vector2i(i,u.y))
-	
-	#Vertical
-	for j in range(1,10):
-		if pos[u.x][j].sure():
-			solve_dfs(Vector2i(u.x,j))
-	
-	#Grupal
-	for i in range(get_first_row_in_group(u),get_first_row_in_group(u)+3):
-		for j in range(get_first_column_in_group(u),get_first_column_in_group(u)+3):
-			if pos[i][j].sure():
-				solve_dfs(Vector2i(i,j))
-
-
+		equset(get_row(Vector2i(1,i)))
+		
+	print("C")
+	for i in range(1,10):
+		equset(get_column(Vector2i(i,1)))
+		
+	print("G")
+	for i in range(1,4):
+		for j in range(1,4):
+			equset(get_group(Vector2i(i*3,j*3)))
 	
 func read_txt():
 	var file = FileAccess.open("res://Levels/level3.txt",FileAccess.READ)
